@@ -80,6 +80,18 @@ variable "cloud_run_cidr" {
   default     = "10.0.0.0/26"
 }
 
+variable "existing_vpc_name" {
+  type        = string
+  description = "Name of the existing pre-provisioned VPC network."
+  default     = "project-gebu-demo-sandbox-spoke-vpc"
+}
+
+variable "existing_subnet_name" {
+  type        = string
+  description = "Name of the existing subnetwork inside the spoke VPC for Cloud Run Direct VPC egress."
+  default     = "project-gebu-demo-sandbox-spoke-02-vpc"
+}
+
 variable "backend_image_name" {
   type        = string
   description = "The name of the backend container image."

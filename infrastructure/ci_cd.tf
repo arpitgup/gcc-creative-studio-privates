@@ -87,6 +87,8 @@ resource "google_cloudbuild_trigger" "frontend_trigger" {
     _BACKEND_URL     = local.backend_url
     _FE_SERVICE_NAME = local.frontend_service_name
     _SERVICE_ACCOUNT = local.service_account_email
+    _VPC_NETWORK     = module.network.network_name
+    _VPC_SUBNET      = module.network.cloud_run_subnet_name
   }
 
   repository_event_config {
@@ -111,6 +113,8 @@ resource "google_cloudbuild_trigger" "backend_trigger" {
     _REPO_NAME        = module.artifact.repository_name
     _SERVICE_NAME     = module.compute.service_name
     _SERVICE_ACCOUNT  = local.service_account_email
+    _VPC_NETWORK      = module.network.network_name
+    _VPC_SUBNET       = module.network.cloud_run_subnet_name
     _DOCKER_IMAGE_URL = "${var.region}-docker.pkg.dev/${var.project_id}/${module.artifact.repository_name}/${var.backend_image_name}"
   }
 

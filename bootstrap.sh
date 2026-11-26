@@ -1346,6 +1346,7 @@ seed_database() {
         --image="$STABLE_IMAGE" \
         --region="$DEPLOY_REGION" \
         --subnet="$SUBNET_NAME" \
+        --vpc-egress=all-traffic \
         $SA_FLAG \
         --command="python" \
         --args="-m,bootstrap.bootstrap" \

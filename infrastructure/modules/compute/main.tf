@@ -36,8 +36,8 @@ resource "google_cloud_run_v2_service" "backend" {
   custom_audiences    = var.custom_audiences
   deletion_protection = false
   
-  # Standard ingress allowing authenticated IAM requests
-  ingress = "INGRESS_TRAFFIC_ALL"
+  # Org Policy constraints/run.allowedIngress requires internal ingress
+  ingress = "INGRESS_TRAFFIC_INTERNAL_ONLY"
 
   template {
     service_account = var.service_account_email
@@ -47,7 +47,7 @@ resource "google_cloud_run_v2_service" "backend" {
         network = var.vpc_network_name
         subnetwork = var.vpc_subnet_name
       }
-      egress = "PRIVATE_RANGES_ONLY"
+      egress = "ALL_TRAFFIC"
     }
 
     containers {

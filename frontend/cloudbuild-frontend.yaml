@@ -66,7 +66,7 @@ steps:
       - '${_GCP_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_FE_SERVICE_NAME}:$SHORT_SHA'
     waitFor: ['Build Frontend Image']
 
-  # 4. Deploy to private Cloud Run (Internal + Cloud Load Balancing ingress, IAM authenticated)
+  # 4. Deploy to private Cloud Run (Internal ingress + Direct VPC all-traffic egress)
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     id: 'Deploy Frontend to Cloud Run'
     entrypoint: 'gcloud'
@@ -78,7 +78,10 @@ steps:
       - '--region=${_GCP_REGION}'
       - '--project=$PROJECT_ID'
       - '--port=8080'
-      - '--ingress=internal-and-cloud-load-balancing'
+      - '--ingress=internal'
+      - '--network=${_VPC_NETWORK}'
+      - '--subnet=${_VPC_SUBNET}'
+      - '--vpc-egress=all-traffic'
       - '--no-allow-unauthenticated'
       - '--service-account=${_SERVICE_ACCOUNT}'
       - '--quiet'
@@ -92,6 +95,8 @@ substitutions:
   _REPO_NAME: 'cs-development-repo'
   _BACKEND_URL: ''
   _SERVICE_ACCOUNT: 'app-svc-custom-sandbox@gebu-demo-sandbox.iam.gserviceaccount.com'
+  _VPC_NETWORK: 'project-gebu-demo-sandbox-spoke-vpc'
+  _VPC_SUBNET: 'project-gebu-demo-sandbox-spoke-02-vpc'
 
 availableSecrets:
   secretManager:

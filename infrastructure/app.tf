@@ -79,11 +79,20 @@ resource "google_cloud_run_v2_service" "frontend" {
   location            = var.region
   deletion_protection = false
 
-  # Private ingress: accessible only from internal VPCs and Cloud Load Balancing
-  ingress = "INGRESS_TRAFFIC_ALL"
+  # Org Policy constraints/run.allowedIngress requires internal ingress
+  ingress = "INGRESS_TRAFFIC_INTERNAL_ONLY"
 
   template {
     service_account = local.service_account_email
+
+    # Org Policy constraints/run.allowedVPCEgress requires VPC egress set to ALL_TRAFFIC
+    vpc_access {
+      network_interfaces {
+        network    = module.network.network_name
+        subnetwork = module.network.cloud_run_subnet_name
+      }
+      egress = "ALL_TRAFFIC"
+    }
 
     containers {
       image = var.app_version == "latest" ? "us-docker.pkg.dev/cloudrun/container/hello" : "${module.artifact.repository_url}/${local.frontend_service_name}:${var.app_version}"

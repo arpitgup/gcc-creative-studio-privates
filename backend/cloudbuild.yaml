@@ -49,6 +49,10 @@ steps:
       - '--image=${_GCP_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_SERVICE_NAME}:$SHORT_SHA'
       - '--region'
       - '${_GCP_REGION}'
+      - '--ingress=internal'
+      - '--network=${_VPC_NETWORK}'
+      - '--subnet=${_VPC_SUBNET}'
+      - '--vpc-egress=all-traffic'
       - '--service-account=${_SERVICE_ACCOUNT}'
       - '--quiet' # Suppress interactive prompts for CI/CD environments
 
@@ -64,6 +68,8 @@ substitutions:
   _SERVICE_NAME: 'creative-studio-backend'
   _REPO_NAME: 'cs-be-development-repo' # This matches local.artifact_repo_id
   _SERVICE_ACCOUNT: 'app-svc-custom-sandbox@gebu-demo-sandbox.iam.gserviceaccount.com'
+  _VPC_NETWORK: 'project-gebu-demo-sandbox-spoke-vpc'
+  _VPC_SUBNET: 'project-gebu-demo-sandbox-spoke-02-vpc'
 
 options:
   logging: CLOUD_LOGGING_ONLY
