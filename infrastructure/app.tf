@@ -80,7 +80,7 @@ resource "google_cloud_run_v2_service" "frontend" {
   deletion_protection = false
 
   # Private ingress: accessible only from internal VPCs and Cloud Load Balancing
-  ingress = "INGRESS_TRAFFIC_INTERNAL_ONLY"
+  ingress = "INGRESS_TRAFFIC_ALL"
 
   template {
     service_account = local.service_account_email
