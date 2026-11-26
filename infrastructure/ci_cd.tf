@@ -84,7 +84,7 @@ resource "google_cloudbuild_trigger" "frontend_trigger" {
     _GCP_PROJECT_ID  = var.project_id
     _GCP_REGION      = var.region
     _REPO_NAME       = module.artifact.repository_name
-    _BACKEND_URL     = local.backend_url
+    _BACKEND_URL     = ""
     _FE_SERVICE_NAME = local.frontend_service_name
     _SERVICE_ACCOUNT = local.service_account_email
     _VPC_NETWORK     = module.network.network_name
