@@ -18,7 +18,7 @@ locals {
   all_env_vars = merge(
     {
       "DB_HOST"                       = var.database_ip
-      "BACKEND_SERVICE_ACCOUNT_EMAIL" = google_service_account.run_sa.email
+      "BACKEND_SERVICE_ACCOUNT_EMAIL" = var.service_account_email
     },
     var.container_env_vars
   )
@@ -40,7 +40,7 @@ resource "google_cloud_run_v2_service" "backend" {
   ingress = "INGRESS_TRAFFIC_ALL"
 
   template {
-    service_account = google_service_account.run_sa.email
+    service_account = var.service_account_email
 
     vpc_access {
       network_interfaces {
@@ -116,54 +116,52 @@ resource "google_cloud_run_v2_service" "backend" {
   }
 }
 
-resource "google_service_account" "run_sa" {
-  account_id   = "${var.resource_prefix}-${var.environment}-run"
-  display_name = "SA for ${var.service_name} (${var.environment}) Runtime"
-}
-
-resource "google_project_iam_member" "run_sa_project_bindings" {
-  for_each = toset(var.run_sa_project_roles)
-
-  project = var.project_id
-  role    = each.value
-  member  = "serviceAccount:${google_service_account.run_sa.email}"
-}
-
-resource "google_service_account_iam_member" "run_sa_act_as_self" {
-  service_account_id = google_service_account.run_sa.name
-  role               = "roles/iam.serviceAccountUser"
-  member             = "serviceAccount:${google_service_account.run_sa.email}"
-}
-
-
-resource "google_service_account" "agent_sa" {
-  account_id   = "${var.resource_prefix}-${var.environment}-agent"
-  display_name = "Dedicated SA for AI Agents (${var.environment})"
-}
-
-# Grant Cloud Run Invoker role to the dedicated AI Agent Service Account
-resource "google_cloud_run_v2_service_iam_member" "agent_engine_invoker" {
-  project  = var.project_id
-  location = var.region
-  name     = google_cloud_run_v2_service.backend.name
-  role     = "roles/run.invoker"
-  member   = "serviceAccount:${google_service_account.agent_sa.email}"
-}
-
-# Grant Vertex AI user role to the dedicated AI Agent Service Account for reasoning engine model access
-resource "google_project_iam_member" "agent_sa_aiplatform_user" {
-  project = var.project_id
-  role    = "roles/aiplatform.user"
-  member  = "serviceAccount:${google_service_account.agent_sa.email}"
-}
-resource "google_project_iam_member" "agent_sa_cloudtrace_agent" {
-  project = var.project_id
-  role    = "roles/cloudtrace.agent"
-  member  = "serviceAccount:${google_service_account.agent_sa.email}"
-}
-
-resource "google_project_iam_member" "agent_sa_logging_writer" {
-  project = var.project_id
-  role    = "roles/logging.logWriter"
-  member  = "serviceAccount:${google_service_account.agent_sa.email}"
-}
+# Commented out: Using pre-provisioned service account (var.service_account_email) which already holds the required roles.
+# resource "google_service_account" "run_sa" {
+#   account_id   = "${var.resource_prefix}-${var.environment}-run"
+#   display_name = "SA for ${var.service_name} (${var.environment}) Runtime"
+# }
+#
+# resource "google_project_iam_member" "run_sa_project_bindings" {
+#   for_each = toset(var.run_sa_project_roles)
+#
+#   project = var.project_id
+#   role    = each.value
+#   member  = "serviceAccount:${google_service_account.run_sa.email}"
+# }
+#
+# resource "google_service_account_iam_member" "run_sa_act_as_self" {
+#   service_account_id = google_service_account.run_sa.name
+#   role               = "roles/iam.serviceAccountUser"
+#   member             = "serviceAccount:${google_service_account.run_sa.email}"
+# }
+#
+# resource "google_service_account" "agent_sa" {
+#   account_id   = "${var.resource_prefix}-${var.environment}-agent"
+#   display_name = "Dedicated SA for AI Agents (${var.environment})"
+# }
+#
+# resource "google_cloud_run_v2_service_iam_member" "agent_engine_invoker" {
+#   project  = var.project_id
+#   location = var.region
+#   name     = google_cloud_run_v2_service.backend.name
+#   role     = "roles/run.invoker"
+#   member   = "serviceAccount:${google_service_account.agent_sa.email}"
+# }
+#
+# resource "google_project_iam_member" "agent_sa_aiplatform_user" {
+#   project = var.project_id
+#   role    = "roles/aiplatform.user"
+#   member  = "serviceAccount:${google_service_account.agent_sa.email}"
+# }
+# resource "google_project_iam_member" "agent_sa_cloudtrace_agent" {
+#   project = var.project_id
+#   role    = "roles/cloudtrace.agent"
+#   member  = "serviceAccount:${google_service_account.agent_sa.email}"
+# }
+#
+# resource "google_project_iam_member" "agent_sa_logging_writer" {
+#   project = var.project_id
+#   role    = "roles/logging.logWriter"
+#   member  = "serviceAccount:${google_service_account.agent_sa.email}"
+# }

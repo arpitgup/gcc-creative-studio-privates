@@ -80,6 +80,7 @@ steps:
       - '--port=8080'
       - '--ingress=internal-and-cloud-load-balancing'
       - '--no-allow-unauthenticated'
+      - '--service-account=${_SERVICE_ACCOUNT}'
       - '--quiet'
     waitFor: ['Push Frontend Image']
 
@@ -90,6 +91,7 @@ substitutions:
   _FE_SERVICE_NAME: 'creative-studio-frontend'
   _REPO_NAME: 'cs-development-repo'
   _BACKEND_URL: ''
+  _SERVICE_ACCOUNT: 'app-svc-custom-sandbox@gebu-demo-sandbox.iam.gserviceaccount.com'
 
 availableSecrets:
   secretManager:

@@ -68,6 +68,12 @@ variable "resource_prefix" {
   description = "Standard naming prefix assigned to the deployment."
 }
 
+variable "service_account_email" {
+  type        = string
+  description = "Pre-provisioned service account email used across Cloud Run, Cloud Build triggers, GCS signing, and Agent Engine."
+  default     = "app-svc-custom-sandbox@gebu-demo-sandbox.iam.gserviceaccount.com"
+}
+
 variable "cloud_run_cidr" {
   type        = string
   description = "Dedicated CIDR range for Cloud Run Direct VPC egress."

@@ -34,22 +34,23 @@ resource "google_storage_bucket" "genmedia" {
   }
 }
 
-resource "google_service_account" "bucket_reader_sa" {
-  account_id   = "cs-${var.environment}-bkt-reader"
-  display_name = "SA for reading GenMedia (${var.environment}) bucket"
-}
-
-resource "google_storage_bucket_iam_member" "bucket_viewer_binding" {
-  bucket = google_storage_bucket.genmedia.name
-  role   = "roles/storage.objectViewer"
-  member = "serviceAccount:${google_service_account.bucket_reader_sa.email}"
-}
-
-resource "google_storage_bucket_iam_member" "object_creator_binding" {
-  bucket = google_storage_bucket.genmedia.name
-  role   = "roles/storage.objectCreator"
-  member = "serviceAccount:${google_service_account.bucket_reader_sa.email}"
-}
+# Commented out: Using pre-provisioned service account (var.service_account_email) with existing roles.
+# resource "google_service_account" "bucket_reader_sa" {
+#   account_id   = "cs-${var.environment}-bkt-reader"
+#   display_name = "SA for reading GenMedia (${var.environment}) bucket"
+# }
+#
+# resource "google_storage_bucket_iam_member" "bucket_viewer_binding" {
+#   bucket = google_storage_bucket.genmedia.name
+#   role   = "roles/storage.objectViewer"
+#   member = "serviceAccount:${google_service_account.bucket_reader_sa.email}"
+# }
+#
+# resource "google_storage_bucket_iam_member" "object_creator_binding" {
+#   bucket = google_storage_bucket.genmedia.name
+#   role   = "roles/storage.objectCreator"
+#   member = "serviceAccount:${google_service_account.bucket_reader_sa.email}"
+# }
 
 # --- Secret Manager ---
 locals {
@@ -93,17 +94,17 @@ resource "google_secret_manager_secret_version" "app_secrets_placeholder" {
   }
 }
 
-# Grant Secret Access directly to the Cloud Run Service Account
-resource "google_secret_manager_secret_iam_member" "backend_accessor" {
-  for_each = var.application_secrets
-
-  project   = google_secret_manager_secret.app_secrets[each.key].project
-  secret_id = google_secret_manager_secret.app_secrets[each.key].secret_id
-  role      = "roles/secretmanager.secretAccessor"
-
-  # References backend module's service account output dynamically
-  member = "serviceAccount:${module.compute.service_account_email}"
-}
+# Commented out: Pre-provisioned service account already holds Secret Manager access.
+# resource "google_secret_manager_secret_iam_member" "backend_accessor" {
+#   for_each = var.application_secrets
+#
+#   project   = google_secret_manager_secret.app_secrets[each.key].project
+#   secret_id = google_secret_manager_secret.app_secrets[each.key].secret_id
+#   role      = "roles/secretmanager.secretAccessor"
+#
+#   # References backend module's service account output dynamically
+#   member = "serviceAccount:${module.compute.service_account_email}"
+# }
 
 moved {
   from = module.creative_studio_platform.google_storage_bucket.genmedia

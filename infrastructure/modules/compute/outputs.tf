@@ -29,22 +29,22 @@ output "service_location" {
 
 output "service_account_email" {
   description = "The email address of the runtime service account."
-  value       = google_service_account.run_sa.email
+  value       = var.service_account_email
 }
 
 output "service_account_name" {
   description = "The fully-qualified name of the runtime service account."
-  value       = google_service_account.run_sa.name
+  value       = "projects/${var.project_id}/serviceAccounts/${var.service_account_email}"
 }
 
 
 
 output "agent_service_account_email" {
   description = "The email address of the dedicated AI Agent service account."
-  value       = google_service_account.agent_sa.email
+  value       = var.service_account_email
 }
 
 output "agent_service_account_name" {
   description = "The fully-qualified name of the dedicated AI Agent service account."
-  value       = google_service_account.agent_sa.name
+  value       = "projects/${var.project_id}/serviceAccounts/${var.service_account_email}"
 }

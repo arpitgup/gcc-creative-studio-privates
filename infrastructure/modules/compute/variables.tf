@@ -37,6 +37,12 @@ variable "service_name" {
   description = "The name of the Cloud Run service."
 }
 
+variable "service_account_email" {
+  type        = string
+  description = "Pre-provisioned service account email to run the Cloud Run service and AI Agent."
+  default     = "app-svc-custom-sandbox@gebu-demo-sandbox.iam.gserviceaccount.com"
+}
+
 variable "image_url" {
   type        = string
   description = "The URL of the container image to deploy."

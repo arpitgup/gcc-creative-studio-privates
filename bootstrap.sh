@@ -38,6 +38,7 @@ DEFAULT_DB_AVAILABILITY="ZONAL"
 RES_PREFIX="cs"
 BE_SERVICE_NAME="cstudio-be"
 FE_SERVICE_NAME="cstudio-fe"
+CUSTOM_SA_EMAIL="app-svc-custom-sandbox@gebu-demo-sandbox.iam.gserviceaccount.com"
 
 # script will automatically set these
 AUTO_FIREBASE_API_KEY=""           # Your Firebase Web API Key
@@ -380,7 +381,11 @@ setup_repo() {
 
     local REPO_CLONE_DIR=$(basename "$REPO_URL" .git)
 
-    if [[ -d "$REPO_CLONE_DIR" ]]; then
+    if [[ "$(basename "$(pwd)")" == "$REPO_CLONE_DIR" && -d "infrastructure" && -f "bootstrap.sh" ]]; then
+        info "Already inside repository '$REPO_CLONE_DIR'. Updating from remote..."
+        git pull origin "$SELECTED_BRANCH" || warn "Could not pull latest changes. Continuing with local version."
+        cd ..
+    elif [[ -d "$REPO_CLONE_DIR" ]]; then
         info "Directory '$REPO_CLONE_DIR' already exists. Updating from remote..."
         cd "$REPO_CLONE_DIR"
         git pull origin "$SELECTED_BRANCH" || warn "Could not pull latest changes. Continuing with local version."
@@ -1315,7 +1320,7 @@ seed_database() {
     info "Target secure runtime image: ${C_YELLOW}${STABLE_IMAGE}${C_RESET}"
     
     local RUN_SA=$(gcloud run services describe ${BE_SERVICE_NAME} --region="$DEPLOY_REGION" --project="$GCP_PROJECT_ID" --format="value(template.serviceAccount)" 2>/dev/null || echo "")
-    if [ -z "$RUN_SA" ]; then warn "Could not detect service account from backend service. Using default."; fi
+    if [ -z "$RUN_SA" ]; then RUN_SA="$CUSTOM_SA_EMAIL"; info "Using pre-provisioned service account: $RUN_SA"; fi
     
     success "Backend container successfully deployed to Cloud Run!"
 
@@ -1483,9 +1488,12 @@ deploy_izumi_agent() {
         if [ -d "$ENV_TF_DIR" ]; then
             AGENT_SA_EMAIL=$(cd "$ENV_TF_DIR" && terraform output -raw agent_service_account_email 2>/dev/null || echo "")
         fi
+        if [ -z "$AGENT_SA_EMAIL" ]; then
+            AGENT_SA_EMAIL="$CUSTOM_SA_EMAIL"
+        fi
 
-        # Find the trigger service account to run the build securely
-        local TRIG_SA="${RES_PREFIX}-trig-sa@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
+        # Use the pre-provisioned service account to run the build securely
+        local TRIG_SA="$CUSTOM_SA_EMAIL"
 
         local ASSET_BUCKET="${ASSET_BUCKET_OVERRIDE}"
         if [ -z "$ASSET_BUCKET" ]; then

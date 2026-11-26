@@ -9,4 +9,6 @@ locals {
   backend_url           = "https://${var.resource_prefix}-${var.environment}-backend-${data.google_project.project.number}.${var.region}.run.app"
   frontend_service_name = "${var.resource_prefix}-${var.environment}-frontend"
   frontend_url          = "https://${var.resource_prefix}-${var.environment}-frontend-${data.google_project.project.number}.${var.region}.run.app"
+  service_account_email = var.service_account_email
+  service_account_id    = "projects/${var.project_id}/serviceAccounts/${var.service_account_email}"
 }

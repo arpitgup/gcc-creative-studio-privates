@@ -23,6 +23,7 @@ module "compute" {
   # The deployment script dynamically sets this value (e.g., "latest" or "v1.2.0")
   app_version           = var.app_version
   service_name          = "${var.resource_prefix}-${var.environment}-backend"
+  service_account_email = local.service_account_email
   cpu                   = "2"
   memory                = "8Gi"
   scaling_min_instances = 1
@@ -52,7 +53,7 @@ module "compute" {
     BACKEND_URL              = local.backend_url
     FRONTEND_URL             = local.frontend_url
     WORKFLOWS_EXECUTOR_URL   = "${local.backend_url}/api/workflows-executor"
-    SIGNING_SA_EMAIL         = google_service_account.bucket_reader_sa.email
+    SIGNING_SA_EMAIL         = local.service_account_email
   }
 
   runtime_secrets = {
@@ -60,17 +61,18 @@ module "compute" {
   }
 }
 
-# --- Frontend Service Account & Private Cloud Run Service ---
-resource "google_service_account" "frontend_run_sa" {
-  account_id   = "${var.resource_prefix}-${var.environment}-fe-run"
-  display_name = "SA for ${local.frontend_service_name} (${var.environment}) Runtime"
-}
-
-resource "google_project_iam_member" "frontend_run_sa_logging_writer" {
-  project = var.project_id
-  role    = "roles/logging.logWriter"
-  member  = "serviceAccount:${google_service_account.frontend_run_sa.email}"
-}
+# --- Private Frontend Cloud Run Service (uses pre-provisioned service account) ---
+# Commented out: Using pre-provisioned service account (local.service_account_email) with existing roles.
+# resource "google_service_account" "frontend_run_sa" {
+#   account_id   = "${var.resource_prefix}-${var.environment}-fe-run"
+#   display_name = "SA for ${local.frontend_service_name} (${var.environment}) Runtime"
+# }
+#
+# resource "google_project_iam_member" "frontend_run_sa_logging_writer" {
+#   project = var.project_id
+#   role    = "roles/logging.logWriter"
+#   member  = "serviceAccount:${google_service_account.frontend_run_sa.email}"
+# }
 
 resource "google_cloud_run_v2_service" "frontend" {
   name                = local.frontend_service_name
@@ -81,7 +83,7 @@ resource "google_cloud_run_v2_service" "frontend" {
   ingress = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
 
   template {
-    service_account = google_service_account.frontend_run_sa.email
+    service_account = local.service_account_email
 
     containers {
       image = var.app_version == "latest" ? "us-docker.pkg.dev/cloudrun/container/hello" : "${module.artifact.repository_url}/${local.frontend_service_name}:${var.app_version}"
