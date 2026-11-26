@@ -28,10 +28,11 @@ resource "google_secret_manager_secret_version" "db_secret_version" {
 }
 
 resource "google_sql_database_instance" "default" {
-  name             = "${var.resource_prefix}-${var.environment}-db-${random_id.db_name_suffix.hex}"
-  database_version = var.database_version
-  region           = var.region
-  project          = var.project_id
+  name                = "${var.resource_prefix}-${var.environment}-db-${random_id.db_name_suffix.hex}"
+  database_version    = var.database_version
+  region              = var.region
+  project             = var.project_id
+  encryption_key_name = var.encryption_key_name != "" ? var.encryption_key_name : null
 
 
   settings {

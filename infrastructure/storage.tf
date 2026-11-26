@@ -6,8 +6,9 @@ module "database" {
   region          = var.region
   resource_prefix = var.resource_prefix
   environment     = var.environment
-  db_tier         = var.db_tier
+  db_tier             = var.db_tier
   db_availability_type = var.db_availability_type
+  encryption_key_name = var.db_encryption_key_name
 
   vpc_id = module.network.network_id
 

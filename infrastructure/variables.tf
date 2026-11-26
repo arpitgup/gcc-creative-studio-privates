@@ -181,6 +181,12 @@ variable "db_tier" {
   default     = "db-custom-2-7680"
 }
 
+variable "db_encryption_key_name" {
+  type        = string
+  description = "Cloud KMS CMEK key resource name for the Cloud SQL instance (required by restrictNonCmekServices org policy)."
+  default     = "projects/gebu-demo-sandbox/locations/us-central1/keyRings/psql-keyring-1/cryptoKeys/psql-key"
+}
+
 variable "db_availability_type" {
   type        = string
   description = "The availability type for the Cloud SQL instance (ZONAL or REGIONAL)."

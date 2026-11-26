@@ -93,3 +93,9 @@ variable "deletion_protection" {
   description = "Whether to enable deletion protection on the Cloud SQL instance."
   default     = false
 }
+
+variable "encryption_key_name" {
+  type        = string
+  description = "Optional Cloud KMS CMEK key resource name for encrypting the Cloud SQL instance."
+  default     = ""
+}
